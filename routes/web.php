@@ -1,6 +1,7 @@
 <?php
 use App\Http\Controllers\VehiculoController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 //use Illuminate\Http\Request;
 // RUTA INICIAL
 Route::get('/', function () {

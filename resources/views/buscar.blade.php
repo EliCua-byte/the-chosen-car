@@ -11,31 +11,28 @@
     </button>
 </form>
 <h1>BUSCAR AUTOMOVILES</h1>
-<form action="/buscar
-" method="GET">
-    <label for="marca"> MARCA: </label>
-    <input type="text" name="marca" id="marca">
-
-    <label for="anio"> AÑO: </label>
-    <input type="number" name="anio" id="anio">
-
-    <label for="precio"> PRECIO: </label>
-    <input type="number" name="precio" id="precio">
+<form action="/buscar" method="GET" id="botonDeArriba">
     <button type="submit"> Buscar </button>
-
 </form>
-@foreach($automoviles as $vehiculo)
-    <p>
-        {{$vehiculo['marca']}}
-    </p>
-    <p>
-        {{$vehiculo['anio']}}
-    </p>
-    <p>
-        {{number_format($vehiculo['precio'], 2)}}
-    </p>
+<select name="marcaSelecionada" form="botonDeArriba">
+    @foreach($automoviles as $automovil)
+        <option>
+            {{$automovil->nombre}}
+        </option>
+    @endforeach
+</select>
 
-@endforeach
+@isset($resultados)
+    @foreach($resultados as $resultado)
+        <article>
+            <p>
+                {{$resultado}}
+            </p>
+        </article>
+    @endforeach
+@endisset
+
+
 </body>
 </html>
 

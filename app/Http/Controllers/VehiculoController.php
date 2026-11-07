@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use function Laravel\Prompts\select;
 
 class VehiculoController extends Controller
 {
@@ -28,35 +30,16 @@ class VehiculoController extends Controller
     }
     // FILTRA MEDIANTE LAS QUERYS DEL USUARIO EL AUTO SOLICITADO
     public function buscarQuery(request $request) {
-        $automovilesRegistrados = [
-            'auto1' => ['marca' => 'toyota', 'anio' => 1998, 'precio' => 1300000],
-            'auto2' => ['marca' => 'audi', 'anio' => 2020, 'precio' => 185000],
-            'auto3' => ['marca' => 'volkswagen', 'anio' => 2026, 'precio' => 320000],
-            'auto4' => ['marca' => 'volvo', 'anio' => 1990, 'precio' => 500000],
-            'auto5' => ['marca' => 'audi', 'anio' => 2026, 'precio' => 500000],
-            'auto6' => ['marca' => 'volvo', 'anio' => 2026, 'precio' => 500000],
-            'auto7' => ['marca' => 'audi', 'anio' => 2026, 'precio' => 500000],
-        ];
+        $marcaQ = $request->query('marcaSelecionada', null);
+        $coincidence = DB::table('marcas')->select('nombre')->get();
 
-        $marca = $request->query('marca', null);
-        $anio = $request->query('anio', null);
-        $precio = $request->query('precio', null);
-
-        $coincidence = [];
-
-        foreach ($automovilesRegistrados as $vehiculo) {
-            if ( $vehiculo['marca'] == $marca || empty($marca)) {
-                if (($vehiculo['anio'] == $anio || empty($anio)) && ($precio >= $vehiculo['precio'] || empty($precio))) {
-                    $coincidence[] = $vehiculo;
-                }
-            }
-        }
-
-        if (empty($coincidence)) {
-            return "No hay automoviles registrados";
-        }
+        $resultado = DB::table('marcas')->where('nombre', '=', $marcaQ)->get();
 
 
-        return view('buscar', ['automoviles' => $coincidence]);
+
+        return view('buscar', ['automoviles' => $coincidence, 'resultados' => $resultado]);
+
+
+
     }
 }
