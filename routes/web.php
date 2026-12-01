@@ -13,7 +13,7 @@ Route::get('/vehiculos');
 
 // REGISTRO METODOS GET Y POST
 Route::post('/registro', [VehiculoController::class, 'validacion']);
-Route::get('/registro', [VehiculoController::class, 'mostrarVista']);
+Route::get('/registro', [VehiculoController::class, 'buscarParaRegistro']);
 
 // VERIFICADOS Y POR VERIFICAR
 Route::get('/verificados', function() {

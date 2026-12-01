@@ -1,38 +1,28 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>The Chosen Car</title>
-</head>
-<body>
-<form method="get" action="/registro">
-    <button type="submit">
-        Registrar automovil
-    </button>
+<form action="/buscar" method="GET">
+
+    <label>Selecciona una marca:</label>
+    <select name="marcaSelecionada">
+        <option value="">Selecciona una marca</option>
+
+        @foreach($automoviles as $automovil)
+            <option value="{{ $automovil->nombre }}"{{ request('marcaSelecionada') == $automovil->nombre ? 'selected' : '' }}>
+                {{ $automovil->nombre }}
+            </option>
+        @endforeach
+    </select>
+
+    <label>Selecciona un modelo:</label>
+    <select name="modeloSeleccionado">
+        <option value="">Selecciona un modelo</option>
+
+        @isset($modelos)
+            @foreach($modelos as $modelo)
+                <option value="{{ $modelo->MODELO }}"{{request("modeloSeleccionado") == $modelo->MODELO? "selected" : ''}}>
+                    {{ $modelo->MODELO}}
+                </option>
+            @endforeach
+        @endisset
+    </select>
+
+    <button type="submit">Buscar</button>
 </form>
-<h1>BUSCAR AUTOMOVILES</h1>
-<form action="/buscar" method="GET" id="botonDeArriba">
-    <button type="submit"> Buscar </button>
-</form>
-<select name="marcaSelecionada" form="botonDeArriba">
-    @foreach($automoviles as $automovil)
-        <option>
-            {{$automovil->nombre}}
-        </option>
-    @endforeach
-</select>
-
-@isset($resultados)
-    @foreach($resultados as $resultado)
-        <article>
-            <p>
-                {{$resultado}}
-            </p>
-        </article>
-    @endforeach
-@endisset
-
-
-</body>
-</html>
-

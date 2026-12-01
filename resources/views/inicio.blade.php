@@ -10,10 +10,6 @@
     </button>
 </form>
 
-
-
-
-</button>
     <h1>Bienvenido a The Chosen Car</h1>
     <p>Tu plataforma de compraventa de vehículos verificados.</p>
 
