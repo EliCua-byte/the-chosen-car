@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use mysql_xdevapi\Table;
+
 
 class Vehiculo extends Model
 {
@@ -13,21 +13,25 @@ class Vehiculo extends Model
     protected $primaryKey = 'VehiculoID';
     public $timestamps = false;
     protected $attributes = [
-        "Estado" => "Pendiente"
+        "Estado" => "Registrado"
     ];
     protected $fillable = [
-        "Anio",
-        "ModeloID",
-        "VIN",
-        "kilometraje",
-        "color",
-        "Transmision",
-        "Combustible",
-        "Precio",
-        "Descripcion",
+        'VendedorID',
+        'Anio',
+        'ModeloID',
+        'VIN',
+        'Kilometraje',
+        'Color',
+        'Transmision',
+        'Combustible',
+        'Precio',
+        'Descripcion',
     ];
 
-
+    public function publicaciones()
+    {
+        return $this->hasMany(Publicacion::class, 'VehiculoID');
+    }
 
 
 }

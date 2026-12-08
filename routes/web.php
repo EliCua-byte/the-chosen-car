@@ -1,4 +1,3 @@
-
 <?php
 use Illuminate\Support\Facades\Route;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -111,6 +110,18 @@ Route::get('/vehiculos/{publicacion}', function ($id) {
 
     return view('catalogo.show', compact('publicacion', 'esFavorito'));
 })->name('catalogo.show');
+
+/* rutas rediseñadas para un mejor control de versiones
+   version primaria de desarrollo backend
+ */
+
+Route::get('/', function (){
+    return redirect()->route('catalogo.index');
+});
+
+Route::get('/catalogo', function (){
+    return view('catalogo.inderx');
+})->name('catalogo.index');
 
 
 // 3. Rutas "comodín" para que el Navbar (app.blade.php) no marque error de ruta no definida
