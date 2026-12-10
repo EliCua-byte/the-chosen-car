@@ -115,17 +115,7 @@ Route::get('/vehiculos/{publicacion}', function ($id) {
    version primaria de desarrollo backend
  */
 
-<<<<<<< HEAD
-Route::get('/si', function (){
-    return redirect()->route('catalogo.index');
-});
 
-Route::get('/catalogo', function (){
-    return view('catalogo.inderx');
-})->name('catalogo.index');
-
-=======
->>>>>>> 279194a0c0c7a914b5652bcdab35b360dd62f198
 
 // 3. Rutas "comodín" para que el Navbar (app.blade.php) no marque error de ruta no definida
 Route::get('/login', fn() => 'Aquí va tu vista de Login')->name('login');
