@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
 
 class AuthController extends Controller
 {
-    public function login(): Response
+    public function login(): View
     {
-        return $this->pendiente();
+        return view('login');
     }
 
     public function register(): Response

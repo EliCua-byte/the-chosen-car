@@ -16,6 +16,7 @@ class VistaPreviaTest extends TestCase
     public static function rutasDeVistas(): array
     {
         return [
+            'inicio de sesión' => ['/login', 'login'],
             'listado de vehículos' => ['/vehiculos', 'vehiculos.index'],
             'inicio' => ['/inicio', 'inicio'],
             'búsqueda' => ['/buscar?marcaSelecionada=Toyota', 'buscar'],
