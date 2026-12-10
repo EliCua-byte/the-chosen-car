@@ -2,12 +2,78 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use function Laravel\Prompts\select;
 
 class VehiculoController extends Controller
 {
+    public function index(): View
+    {
+        return view('vendedor.vehicuos.index', ['vehiculos' => DatosVistaPrevia::autos()]);
+    }
+
+    public function listado(): View
+    {
+        return view()->first(['vehiculos.index', 'vendedor.vehicuos.index'], ['vehiculos' => DatosVistaPrevia::autos()]);
+    }
+
+    public function create(): View
+    {
+        return view('vendedor.vehicuos.create', ['marcas' => DatosVistaPrevia::marcas()]);
+    }
+
+    public function store(Request $request): Response
+    {
+        return $this->pendiente();
+    }
+
+    public function edit(int $vehiculo): Response
+    {
+        return $this->pendiente();
+    }
+
+    public function buscar(Request $request): View
+    {
+        $marcas = DatosVistaPrevia::marcas();
+        $marca = $marcas->firstWhere('Nombre', $request->query('marcaSelecionada'));
+
+        return view('buscar', [
+            'automoviles' => $marcas->map(fn (object $marca) => (object) ['nombre' => $marca->Nombre]),
+            'modelos' => collect($marca->modelos ?? [])->map(fn (object $modelo) => (object) ['MODELO' => $modelo->Nombre]),
+        ]);
+    }
+
+    public function registro(Request $request): View|JsonResponse
+    {
+        $marcas = DatosVistaPrevia::marcas();
+
+        if ($request->has('Marca')) {
+            $marca = $marcas->firstWhere('MarcaID', $request->query('Marca'));
+            $modelos = collect($marca->modelos ?? [])->map(fn (object $modelo) => [
+                'ModeloID' => $modelo->ModeloID,
+                'nombre' => $modelo->Nombre,
+            ]);
+
+            return response()->json($modelos);
+        }
+
+        return view('registrar', [
+            'marcas' => $marcas->map(fn (object $marca) => (object) [
+                'MarcaID' => $marca->MarcaID,
+                'nombre' => $marca->Nombre,
+            ]),
+        ]);
+    }
+
+    public function guardarRegistro(Request $request): Response
+    {
+        return $this->pendiente();
+    }
+
     //
     public function validacion(Request $request) {
         $vehiculoValidado = $request->validate([

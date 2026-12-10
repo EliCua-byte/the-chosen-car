@@ -269,7 +269,7 @@
                                 <article>
                                     <figure class="relative h-56 bg-[#F3E5D0] overflow-hidden m-0">
                                         @php
-                                            $foto = $pub->vehiculo->imagenes->first();
+                                            $foto = $fotosPorVehiculo->get($pub->VehiculoID)?->first();
                                         @endphp
                                         <img src="{{ $foto ? asset('storage/' . $foto->URL) : 'https://via.placeholder.com/600x400?text=Sin+Foto' }}"
                                              alt="{{ $pub->Titulo }}"

@@ -3,18 +3,22 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Vehiculo extends Model
 {
     // PROPERTYS
 
     protected $table = 'vehiculos';
+
     protected $primaryKey = 'VehiculoID';
+
     public $timestamps = false;
+
     protected $attributes = [
-        "Estado" => "Registrado"
+        'Estado' => 'Registrado',
     ];
+
     protected $fillable = [
         'VendedorID',
         'Anio',
@@ -33,10 +37,8 @@ class Vehiculo extends Model
         return $this->hasMany(Publicacion::class, 'VehiculoID');
     }
 
-    public function modelos(){
-        return $this->belongsTo(Modelo::class, 'VehiculoID', "ModeloID");
+    public function modelo(): BelongsTo
+    {
+        return $this->belongsTo(Modelo::class, 'ModeloID', 'ModeloID');
     }
-
-
 }
-

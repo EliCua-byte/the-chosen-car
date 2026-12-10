@@ -9,9 +9,6 @@
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
             <!-- Resumen del Vehículo -->
             <div class="p-6 bg-slate-50 border-b border-gray-200 flex flex-col sm:flex-row gap-4 items-center">
-                @php
-                    $foto = $publicacion->vehiculo->imagenes->where('Tipo', 'vehiculo')->first();
-                @endphp
                 <img src="{{ $foto ? asset('storage/' . $foto->URL) : 'https://via.placeholder.com/150' }}"
                      class="w-32 h-24 object-cover rounded border">
 
@@ -38,11 +35,11 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-gray-50 p-4 rounded text-sm">
                         <div>
                             <span class="text-gray-500 block">Nombre Completo</span>
-                            <span class="font-medium">{{ $comprador->Nombre }} {{ $comprador->Apellidos }}</span>
+                            <span class="font-medium">{{ $comprador->Nombre ?? $comprador->name ?? 'Invitado' }} {{ $comprador->Apellidos ?? '' }}</span>
                         </div>
                         <div>
                             <span class="text-gray-500 block">Correo Electrónico</span>
-                            <span class="font-medium">{{ $comprador->Correo }}</span>
+                            <span class="font-medium">{{ $comprador->Correo ?? $comprador->email ?? 'No registrado' }}</span>
                         </div>
                         <div>
                             <span class="text-gray-500 block">Teléfono de Contacto</span>
@@ -87,7 +84,7 @@
 
                 <!-- Botones -->
                 <div class="flex justify-end gap-3 pt-2">
-                    <a href="{{ route('catalogo.show', $publicacion->PublicacionID) }}"
+                    <a href="{{ $volverUrl }}"
                        class="px-5 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
                         Cancelar
                     </a>

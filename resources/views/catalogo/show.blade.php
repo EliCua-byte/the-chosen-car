@@ -48,9 +48,7 @@
     </style>
 
     @php
-        $fotosVehiculo = $publicacion->vehiculo->imagenes->where('Tipo', 'vehiculo');
         $primeraFoto = $fotosVehiculo->first() ? asset('storage/' . $fotosVehiculo->first()->URL) : 'https://via.placeholder.com/800x450?text=Sin+Imagen';
-        $ultimaInspeccion = $publicacion->vehiculo->inspecciones->where('Resultado', 'aprobado')->last();
     @endphp
 
     <section class="ece-show py-8 sm:py-10">
@@ -105,7 +103,7 @@
                             {{ $publicacion->Estado === 'activa' ? 'En venta' : $publicacion->Estado }}
                         </span>
 
-                            @if($ultimaInspeccion && $ultimaInspeccion->certificado)
+                            @if($ultimaInspeccion?->Codigo)
                                 <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/80 px-3.5 py-1 text-xs font-bold text-emerald-800">
                                 <span class="size-2 rounded-full bg-emerald-500"></span>
                                 Verde · Apto para venta
@@ -138,10 +136,10 @@
                         <p class="mt-6 pt-6 border-t border-[#2B130D]/10 m-0">
                             <span class="block text-sm text-[#6C564E] font-medium mb-1">Vendedor registrado</span>
                             <strong class="block text-base font-extrabold text-[#1C0E0A]">
-                                {{ $publicacion->vehiculo->vendedor->Nombre }} {{ $publicacion->vehiculo->vendedor->Apellidos }}
+                                {{ $vendedor->Nombre }} {{ $vendedor->Apellidos }}
                             </strong>
                             <span class="block text-xs text-[#6C564E] mt-0.5">
-                            Miembro desde {{ \Carbon\Carbon::parse($publicacion->vehiculo->vendedor->FechaRegistro)->format('M Y') }}
+                            Miembro desde {{ \Carbon\Carbon::parse($vendedor->FechaRegistro)->format('M Y') }}
                         </span>
                         </p>
                     </header>
@@ -264,7 +262,7 @@
                 </article>
 
                 <!-- Certificado e Inspección Mecánica -->
-                @if($ultimaInspeccion && $ultimaInspeccion->certificado)
+                @if($ultimaInspeccion?->Codigo)
                     <aside class="lg:col-span-5 ece-panel p-6 sm:p-8 space-y-4">
                         <header>
                             <p class="text-xs font-extrabold uppercase tracking-[0.16em] text-[#8A4A24] mb-1.5">
@@ -277,11 +275,11 @@
 
                         <article class="ece-spec-box">
                             <p class="text-sm font-extrabold text-[#1C0E0A] m-0">
-                                Certificado #{{ $ultimaInspeccion->certificado->Codigo }}
+                                Certificado #{{ $ultimaInspeccion->Codigo }}
                             </p>
                             <p class="text-xs text-[#6C564E] mt-1 m-0">
-                                Evaluado por {{ $ultimaInspeccion->mecanico->usuario->Nombre }} {{ $ultimaInspeccion->mecanico->usuario->Apellidos }}
-                                (Cert. {{ $ultimaInspeccion->mecanico->NumeroCertificacion }})
+                                Evaluado por {{ $ultimaInspeccion->Nombre }} {{ $ultimaInspeccion->Apellidos }}
+                                (Cert. {{ $ultimaInspeccion->NumeroCertificacion }})
                             </p>
                         </article>
 
@@ -293,12 +291,12 @@
 
                         <p class="text-xs text-[#6C564E] pt-3 border-t border-[#2B130D]/10 m-0">
                             Kilometraje al inspeccionar: <strong>{{ number_format($ultimaInspeccion->KilometrajeInspeccion) }} km</strong>
-                            · Válido hasta: <strong>{{ $ultimaInspeccion->certificado->FechaVencimiento ?? 'N/A' }}</strong>
+                            · Válido hasta: <strong>{{ $ultimaInspeccion->FechaVencimiento ?? 'N/A' }}</strong>
                         </p>
 
-                        @if($ultimaInspeccion->certificado->DocumentoURL)
+                        @if($ultimaInspeccion->DocumentoURL)
                             <p class="pt-1 m-0">
-                                <a href="{{ asset('storage/' . $ultimaInspeccion->certificado->DocumentoURL) }}"
+                                <a href="{{ asset('storage/' . $ultimaInspeccion->DocumentoURL) }}"
                                    target="_blank"
                                    class="ece-btn-espresso inline-flex items-center justify-center px-5 py-2.5 text-xs sm:text-sm">
                                     Descargar PDF del certificado
