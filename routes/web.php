@@ -116,6 +116,7 @@ Route::get('/vehiculos/{publicacion}', function ($id) {
  */
 
 
+
 // 3. Rutas "comodín" para que el Navbar (app.blade.php) no marque error de ruta no definida
 Route::get('/login', fn() => 'Aquí va tu vista de Login')->name('login');
 Route::get('/register', fn() => 'Aquí va tu vista de Registro')->name('register');
