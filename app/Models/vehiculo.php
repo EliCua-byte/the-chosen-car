@@ -33,6 +33,10 @@ class Vehiculo extends Model
         return $this->hasMany(Publicacion::class, 'VehiculoID');
     }
 
+    public function modelos(){
+        return $this->belongsTo(Modelo::class, 'VehiculoID', "ModeloID");
+    }
+
 
 }
 

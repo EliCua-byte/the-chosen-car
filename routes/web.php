@@ -115,7 +115,7 @@ Route::get('/vehiculos/{publicacion}', function ($id) {
    version primaria de desarrollo backend
  */
 
-Route::get('/', function (){
+Route::get('/si', function (){
     return redirect()->route('catalogo.index');
 });
 
