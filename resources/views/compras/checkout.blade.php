@@ -32,21 +32,21 @@
                 <input type="hidden" name="PublicacionID" value="{{ $publicacion->PublicacionID }}">
                 <input type="hidden" name="PrecioFinal" value="{{ $publicacion->PrecioPublicado }}">
 
-                <!-- Datos del Comprador (Solo lectura desde Auth) -->
+                <!-- Datos del comprador -->
                 <div>
                     <h3 class="text-md font-semibold text-gray-800 mb-3">Datos del Comprador</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-gray-50 p-4 rounded text-sm">
                         <div>
                             <span class="text-gray-500 block">Nombre Completo</span>
-                            <span class="font-medium">{{ auth()->user()->Nombre }} {{ auth()->user()->Apellidos }}</span>
+                            <span class="font-medium">{{ $comprador->Nombre }} {{ $comprador->Apellidos }}</span>
                         </div>
                         <div>
                             <span class="text-gray-500 block">Correo Electrónico</span>
-                            <span class="font-medium">{{ auth()->user()->Correo }}</span>
+                            <span class="font-medium">{{ $comprador->Correo }}</span>
                         </div>
                         <div>
                             <span class="text-gray-500 block">Teléfono de Contacto</span>
-                            <span class="font-medium">{{ auth()->user()->Telefono ?? 'No registrado' }}</span>
+                            <span class="font-medium">{{ $comprador->Telefono ?? 'No registrado' }}</span>
                         </div>
                     </div>
                 </div>
