@@ -25,6 +25,12 @@ class CatalogoController extends Controller
         $marcas = Marca::query()->orderBy('Nombre')->get();
         $consulta = Publicacion::query()
             ->with('vehiculo.modelo.marca')
+            ->addSelect([
+                'CodigoCertificado' => $this->inspeccionesAprobadas()
+                    ->select('certificados.Codigo')
+                    ->whereColumn('inspecciones.VehiculoID', 'publicaciones.VehiculoID')
+                    ->limit(1),
+            ])
             ->where('Estado', 'activa')
             ->orderByDesc('FechaPublicacion')
             ->orderByDesc('PublicacionID');
@@ -69,14 +75,10 @@ class CatalogoController extends Controller
         $vendedor = DB::table('usuarios')
             ->where('UsuarioID', $publicacion->vehiculo->VendedorID)
             ->first(['Nombre', 'Apellidos', 'FechaRegistro']);
-        $ultimaInspeccion = DB::table('inspecciones')
-            ->leftJoin('certificados', 'certificados.InspeccionID', '=', 'inspecciones.InspeccionID')
+        $ultimaInspeccion = $this->inspeccionesAprobadas()
             ->join('mecanicos', 'mecanicos.MecanicoID', '=', 'inspecciones.MecanicoID')
             ->join('usuarios', 'usuarios.UsuarioID', '=', 'mecanicos.UsuarioID')
             ->where('inspecciones.VehiculoID', $publicacion->VehiculoID)
-            ->where('inspecciones.Resultado', 'aprobado')
-            ->orderByDesc('inspecciones.Fecha')
-            ->orderByDesc('inspecciones.InspeccionID')
             ->first([
                 'inspecciones.Observaciones',
                 'inspecciones.KilometrajeInspeccion',
@@ -110,5 +112,14 @@ class CatalogoController extends Controller
     private function fotos(): QueryBuilder
     {
         return DB::table('imagenes')->where('Tipo', 'vehiculo')->orderBy('ImagenID');
+    }
+
+    private function inspeccionesAprobadas(): QueryBuilder
+    {
+        return DB::table('inspecciones')
+            ->leftJoin('certificados', 'certificados.InspeccionID', '=', 'inspecciones.InspeccionID')
+            ->where('inspecciones.Resultado', 'aprobado')
+            ->orderByDesc('inspecciones.Fecha')
+            ->orderByDesc('inspecciones.InspeccionID');
     }
 }

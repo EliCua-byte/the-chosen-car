@@ -48,7 +48,7 @@
     </style>
 
     @php
-        $primeraFoto = $fotosVehiculo->first() ? asset('storage/' . $fotosVehiculo->first()->URL) : 'https://via.placeholder.com/800x450?text=Sin+Imagen';
+        $primeraFoto = $fotosVehiculo->first();
     @endphp
 
     <section class="ece-show py-8 sm:py-10">
@@ -68,10 +68,14 @@
                 <!-- Columna Izquierda: Imagen Principal y Miniaturas -->
                 <article class="lg:col-span-7 ece-panel p-4 sm:p-5 flex flex-col justify-between">
                     <figure class="m-0">
-                        <img id="foto-principal"
-                             src="{{ $primeraFoto }}"
-                             alt="{{ $publicacion->Titulo }}"
-                             class="w-full h-72 sm:h-96 lg:h-[430px] object-cover rounded-2xl bg-[#F7EFE3]">
+                        @if($primeraFoto)
+                            <img id="foto-principal"
+                                 src="{{ asset('storage/' . $primeraFoto->URL) }}"
+                                 alt="{{ $publicacion->Titulo }}"
+                                 class="w-full h-72 sm:h-96 lg:h-[430px] object-cover rounded-2xl bg-[#F7EFE3]">
+                        @else
+                            <p class="m-0 grid h-72 place-items-center rounded-2xl bg-[#F7EFE3] text-sm font-medium text-[#6C564E] sm:h-96 lg:h-[430px]">Sin foto disponible</p>
+                        @endif
                         <figcaption class="mt-3 px-1 text-xs text-[#6C564E] font-medium">
                             Publicación #{{ $publicacion->PublicacionID }} · {{ $publicacion->Titulo }}
                         </figcaption>

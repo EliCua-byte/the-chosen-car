@@ -13,6 +13,10 @@
         </a>
     </div>
 
+    @if(session('estado'))
+        <p role="status" class="mb-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800">{{ session('estado') }}</p>
+    @endif
+
     @if($vehiculos->isEmpty())
         <div class="bg-white p-12 text-center rounded-lg border border-gray-200">
             <p class="text-gray-500 mb-4">Aún no has registrado ningún vehículo para vender.</p>
@@ -54,8 +58,10 @@
                             <!-- Vehículo + Miniatura -->
                             <td class="py-4 px-4">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $foto ? asset('storage/' . $foto->URL) : 'https://via.placeholder.com/80x60' }}"
-                                         class="w-16 h-12 object-cover rounded border">
+                                    @if($foto)
+                                        <img src="{{ asset('storage/' . $foto->URL) }}" alt=""
+                                             class="w-16 h-12 object-cover rounded border">
+                                    @endif
                                     <div>
                                         <p class="font-bold text-gray-900">
                                             {{ $vehiculo->modelo->marca->Nombre }} {{ $vehiculo->modelo->Nombre }}
@@ -85,6 +91,11 @@
 
                             <!-- Acciones Contextuales según Estado -->
                             <td class="py-4 px-4 text-right space-x-2">
+                                <a href="{{ route('vehiculos.show', $vehiculo) }}"
+                                   class="inline-block border border-gray-300 hover:bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded">
+                                    Ver ficha
+                                </a>
+
                                 @if($vehiculo->Estado === 'aprobado')
                                     <a href="{{ route('publicaciones.create', $vehiculo->VehiculoID) }}"
                                        class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded shadow">
@@ -92,14 +103,17 @@
                                     </a>
                                 @endif
 
-                                @if($vehiculo->Estado === 'publicado' && $vehiculo->publicaciones->isNotEmpty())
-                                    <a href="{{ route('catalogo.show', $vehiculo->publicaciones->last()->PublicacionID) }}"
+                                @php
+                                    $publicacion = $vehiculo->publicaciones->whereIn('Estado', ['activa', 'vendida'])->sortByDesc('PublicacionID')->first();
+                                @endphp
+                                @if($vehiculo->Estado === 'publicado' && $publicacion)
+                                    <a href="{{ route('catalogo.show', $publicacion) }}"
                                        class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded">
                                         Ver Anuncio
                                     </a>
                                 @endif
 
-                                @if(in_array($vehiculo->Estado, ['registrado', 'rechazado']))
+                                @if($vehiculo->esEditable())
                                     <a href="{{ route('vehiculos.edit', $vehiculo->VehiculoID) }}"
                                        class="inline-block border border-gray-300 hover:bg-gray-100 text-gray-700 text-xs font-semibold px-3 py-1.5 rounded">
                                         Editar
@@ -113,4 +127,8 @@
             </div>
         </div>
     @endif
+
+    <div class="mt-4">
+        {{ $vehiculos->links() }}
+    </div>
 @endsection

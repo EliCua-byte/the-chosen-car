@@ -21,12 +21,6 @@ class VistaPreviaTest extends TestCase
             'inicio' => ['/inicio', 'inicio'],
             'búsqueda' => ['/buscar?marcaSelecionada=Toyota', 'buscar'],
             'registro de vehículo' => ['/registro', 'registrar'],
-            'panel de vendedor' => ['/mis-vehiculos', 'vendedor.vehicuos.index'],
-            'alta de vehículo' => ['/mis-vehiculos/crear', 'vendedor.vehicuos.create'],
-            'alta de publicación' => ['/mis-vehiculos/12/publicar', 'vendedor.publicaciones.create'],
-            'panel de taller' => ['/taller/inspecciones', 'mecanico.inspecciones.index'],
-            'alta de inspección' => ['/taller/inspecciones/crear/12', 'mecanico.inspecciones.create'],
-            'edición de reparación' => ['/taller/reparaciones/1/editar', 'mecanico.repraciones.edit'],
             'checkout' => ['/vista-previa/comprar/1', 'compras.checkout'],
             'detalle de compra' => ['/mis-compras/1', 'compras.show'],
             'administración' => ['/admin/catalogos', 'admin.catalogos.index'],
@@ -47,7 +41,6 @@ class VistaPreviaTest extends TestCase
 
     public function test_los_formularios_indican_que_su_accion_esta_pendiente(): void
     {
-        $this->post(route('vehiculos.store'))->assertStatus(501);
         $this->post(route('compras.store'))->assertStatus(501);
     }
 }

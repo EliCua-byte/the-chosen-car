@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Database\Seeders\CatalogoDemostracionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -14,6 +15,33 @@ class CatalogoTest extends TestCase
     {
         $this->get('/catalogo')->assertOk()
             ->assertViewHas('publicaciones', fn ($publicaciones) => $publicaciones->total() === 0);
+    }
+
+    public function test_los_datos_de_demostracion_se_muestran_sin_duplicarse(): void
+    {
+        $borrador = $this->crearPublicacion('Auto en borrador', 'borrador');
+
+        $this->seed(CatalogoDemostracionSeeder::class);
+        $this->seed(CatalogoDemostracionSeeder::class);
+
+        $this->get('/catalogo')->assertOk()
+            ->assertViewHas('publicaciones', fn ($publicaciones) => $publicaciones->total() === 3)
+            ->assertSee('Toyota Corolla 2022')
+            ->assertSee('Honda Civic 2021')
+            ->assertSee('Toyota Prius 2023')
+            ->assertSee('Sin foto disponible')
+            ->assertDontSee('Auto en borrador');
+
+        $this->get('/catalogo?combustible=hibrido')->assertOk()
+            ->assertSee('Toyota Prius 2023')
+            ->assertDontSee('Toyota Corolla 2022');
+
+        $publicacion = DB::table('publicaciones')->where('Titulo', 'Toyota Prius 2023')->value('PublicacionID');
+        $this->get('/vehiculos/'.$publicacion)->assertOk()
+            ->assertSee('Toyota Prius 2023')
+            ->assertSee('Publicación de demostración del catálogo.');
+
+        $this->assertDatabaseHas('publicaciones', ['PublicacionID' => $borrador, 'Estado' => 'borrador']);
     }
 
     public function test_el_catalogo_muestra_publicaciones_activas_y_aplica_los_filtros(): void
@@ -50,6 +78,9 @@ class CatalogoTest extends TestCase
             'KilometrajeInspeccion' => 23000,
         ]);
         DB::table('certificados')->insert(['InspeccionID' => $inspeccion, 'Codigo' => 'CERT-1']);
+
+        $this->get('/catalogo')->assertOk()
+            ->assertViewHas('publicaciones', fn ($publicaciones) => $publicaciones->items()[0]->CodigoCertificado === 'CERT-1');
 
         $this->get('/vehiculos/'.$publicacion)
             ->assertOk()

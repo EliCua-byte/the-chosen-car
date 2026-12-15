@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Catálogo de Autos Certificados')
+@section('title', 'Catálogo de autos')
 
 @section('content')
     <style>
@@ -159,7 +159,7 @@
                         Autos que sí conocemos
                     </h2>
                     <p class="text-sm text-[#6C564E] mt-1">
-                        Cada auto fue inspeccionado por nuestro equipo · <strong>{{ $publicaciones->total() }}</strong> disponibles.
+                        <strong>{{ $publicaciones->total() }}</strong> vehículos disponibles.
                     </p>
                 </header>
 
@@ -271,14 +271,20 @@
                                         @php
                                             $foto = $fotosPorVehiculo->get($pub->VehiculoID)?->first();
                                         @endphp
-                                        <img src="{{ $foto ? asset('storage/' . $foto->URL) : 'https://via.placeholder.com/600x400?text=Sin+Foto' }}"
-                                             alt="{{ $pub->Titulo }}"
-                                             class="w-full h-full object-cover">
+                                        @if($foto)
+                                            <img src="{{ asset('storage/' . $foto->URL) }}"
+                                                 alt="{{ $pub->Titulo }}"
+                                                 class="w-full h-full object-cover">
+                                        @else
+                                            <p class="m-0 grid h-full place-items-center text-sm font-medium text-[#6C564E]">Sin foto disponible</p>
+                                        @endif
 
-                                        <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#FFFDF9]/95 px-3 py-1 text-xs font-bold text-emerald-800 shadow-sm">
-                                        <span class="size-2 rounded-full bg-emerald-500"></span>
-                                        Certificado
-                                    </span>
+                                        @if($pub->CodigoCertificado !== null)
+                                            <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#FFFDF9]/95 px-3 py-1 text-xs font-bold text-emerald-800 shadow-sm">
+                                                <span class="size-2 rounded-full bg-emerald-500"></span>
+                                                Certificado
+                                            </span>
+                                        @endif
 
                                         @auth
                                             <form action="{{ route('favoritos.toggle', $pub->VehiculoID) }}" method="POST" class="absolute top-3 right-3">

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Vehiculo extends Model
 {
@@ -16,7 +17,7 @@ class Vehiculo extends Model
     public $timestamps = false;
 
     protected $attributes = [
-        'Estado' => 'Registrado',
+        'Estado' => 'registrado',
     ];
 
     protected $fillable = [
@@ -32,7 +33,7 @@ class Vehiculo extends Model
         'Descripcion',
     ];
 
-    public function publicaciones()
+    public function publicaciones(): HasMany
     {
         return $this->hasMany(Publicacion::class, 'VehiculoID');
     }
@@ -40,5 +41,15 @@ class Vehiculo extends Model
     public function modelo(): BelongsTo
     {
         return $this->belongsTo(Modelo::class, 'ModeloID', 'ModeloID');
+    }
+
+    public function imagenes(): HasMany
+    {
+        return $this->hasMany(Imagen::class, 'VehiculoID');
+    }
+
+    public function esEditable(): bool
+    {
+        return in_array(strtolower($this->Estado), ['registrado', 'rechazado'], true);
     }
 }

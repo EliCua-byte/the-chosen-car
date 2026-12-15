@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Registrar Vehículo - The Chosen Car')
+@section('title', $vehiculo->exists ? 'Editar vehículo - The Chosen Car' : 'Registrar vehículo - The Chosen Car')
 
 @section('content')
     <div class="max-w-3xl mx-auto">
@@ -11,71 +11,56 @@
         </div>
 
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 sm:p-8">
-            <h1 class="text-2xl font-bold text-gray-900 mb-2">Registrar Nuevo Vehículo</h1>
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">{{ $vehiculo->exists ? 'Editar vehículo' : 'Registrar vehículo' }}</h1>
             <p class="text-sm text-gray-600 mb-6">
-                Completa los datos técnicos de tu auto. Una vez registrado, pasará a revisión por un mecánico certificado antes de poder publicarse.
+                {{ $vehiculo->exists ? 'Actualiza los datos de tu vehículo.' : 'Completa los datos de tu vehículo y agrega sus fotografías.' }}
             </p>
 
-            <!-- Formulario con enctype para subida de fotos (Tablas: vehiculos, imagenes) -->
-            <form action="{{ route('vehiculos.store') }}" method="POST" enctype="multipart/form-data"
-                  x-data="{
-                  marcas: {{ $marcas->toJson() }},
-                  marcaSeleccionada: '{{ old('marca_id') }}',
-                  modeloSeleccionado: '{{ old('ModeloID') }}',
-                  get modelosDisponibles() {
-                      if (!this.marcaSeleccionada) return [];
-                      const marca = this.marcas.find(m => m.MarcaID == this.marcaSeleccionada);
-                      return marca ? marca.modelos : [];
-                  }
-              }"
+            <form action="{{ $vehiculo->exists ? route('vehiculos.update', $vehiculo) : route('vehiculos.store') }}"
+                  method="POST" enctype="multipart/form-data"
                   class="space-y-6">
                 @csrf
+                @if($vehiculo->exists)
+                    @method('PUT')
+                @endif
 
-                <!-- Selección de Marca y Modelo (Tabla: marcas -> modelos -> ModeloID) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Marca *</label>
-                        <select name="marca_id" x-model="marcaSeleccionada" required
-                                class="w-full border-gray-300 rounded-md shadow-sm text-sm p-2.5 border">
-                            <option value="">Selecciona una marca</option>
-                            <template x-for="marca in marcas" :key="marca.MarcaID">
-                                <option :value="marca.MarcaID" x-text="marca.Nombre" :selected="marca.MarcaID == marcaSeleccionada"></option>
-                            </template>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Modelo *</label>
-                        <select name="ModeloID" x-model="modeloSeleccionado" :disabled="!marcaSeleccionada" required
-                                class="w-full border-gray-300 rounded-md shadow-sm text-sm p-2.5 border disabled:bg-gray-100">
-                            <option value="">Selecciona un modelo</option>
-                            <template x-for="modelo in modelosDisponibles" :key="modelo.ModeloID">
-                                <option :value="modelo.ModeloID" x-text="modelo.Nombre" :selected="modelo.ModeloID == modeloSeleccionado"></option>
-                            </template>
-                        </select>
-                        @error('ModeloID') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                    </div>
+                <div>
+                    <label for="ModeloID" class="block text-sm font-medium text-gray-700 mb-1">Marca y modelo *</label>
+                    <select id="ModeloID" name="ModeloID" required
+                            class="w-full border-gray-300 rounded-md shadow-sm text-sm p-2.5 border">
+                        <option value="">Selecciona un modelo</option>
+                        @foreach($marcas as $marca)
+                            <optgroup label="{{ $marca->Nombre }}">
+                                @foreach($marca->modelo as $modelo)
+                                    <option value="{{ $modelo->ModeloID }}" @selected(old('ModeloID', $vehiculo->ModeloID) == $modelo->ModeloID)>
+                                        {{ $modelo->Nombre }}
+                                    </option>
+                                @endforeach
+                            </optgroup>
+                        @endforeach
+                    </select>
+                    @error('ModeloID') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                 </div>
 
                 <!-- Año, VIN y Kilometraje (CK_Vehiculos_Anio, VIN unique, CK_Vehiculos_Kilometraje) -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Año *</label>
-                        <input type="number" name="Anio" min="1886" max="{{ date('Y') + 1 }}" value="{{ old('Anio') }}" required placeholder="Ej. 2021"
+                        <input type="number" name="Anio" min="1886" max="{{ now()->year + 1 }}" value="{{ old('Anio', $vehiculo->Anio) }}" required placeholder="Ej. 2021"
                                class="w-full border-gray-300 rounded-md shadow-sm text-sm p-2.5 border">
                         @error('Anio') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Kilometraje (km) *</label>
-                        <input type="number" name="Kilometraje" min="0" value="{{ old('Kilometraje') }}" required placeholder="Ej. 45000"
+                        <input type="number" name="Kilometraje" min="0" value="{{ old('Kilometraje', $vehiculo->Kilometraje) }}" required placeholder="Ej. 45000"
                                class="w-full border-gray-300 rounded-md shadow-sm text-sm p-2.5 border">
                         @error('Kilometraje') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Número de Serie (VIN)</label>
-                        <input type="text" name="VIN" maxlength="17" value="{{ old('VIN') }}" placeholder="17 caracteres"
+                        <input type="text" name="VIN" minlength="11" maxlength="17" value="{{ old('VIN', $vehiculo->VIN) }}"
                                class="w-full border-gray-300 rounded-md shadow-sm text-sm p-2.5 border uppercase font-mono">
                         @error('VIN') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
@@ -85,7 +70,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Color</label>
-                        <input type="text" name="Color" maxlength="40" value="{{ old('Color') }}" placeholder="Ej. Blanco Perlado"
+                        <input type="text" name="Color" maxlength="40" value="{{ old('Color', $vehiculo->Color) }}" placeholder="Ej. Blanco Perlado"
                                class="w-full border-gray-300 rounded-md shadow-sm text-sm p-2.5 border">
                         @error('Color') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
@@ -94,8 +79,8 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Transmisión</label>
                         <select name="Transmision" class="w-full border-gray-300 rounded-md shadow-sm text-sm p-2.5 border">
                             <option value="">Seleccionar...</option>
-                            <option value="automatica" {{ old('Transmision') == 'automatica' ? 'selected' : '' }}>Automática</option>
-                            <option value="manual" {{ old('Transmision') == 'manual' ? 'selected' : '' }}>Manual</option>
+                            <option value="automatica" @selected(old('Transmision', $vehiculo->Transmision) === 'automatica')>Automática</option>
+                            <option value="manual" @selected(old('Transmision', $vehiculo->Transmision) === 'manual')>Manual</option>
                         </select>
                         @error('Transmision') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
@@ -104,10 +89,10 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Combustible</label>
                         <select name="Combustible" class="w-full border-gray-300 rounded-md shadow-sm text-sm p-2.5 border">
                             <option value="">Seleccionar...</option>
-                            <option value="gasolina" {{ old('Combustible') == 'gasolina' ? 'selected' : '' }}>Gasolina</option>
-                            <option value="diesel" {{ old('Combustible') == 'diesel' ? 'selected' : '' }}>Diésel</option>
-                            <option value="hibrido" {{ old('Combustible') == 'hibrido' ? 'selected' : '' }}>Híbrido</option>
-                            <option value="electrico" {{ old('Combustible') == 'electrico' ? 'selected' : '' }}>Eléctrico</option>
+                            <option value="gasolina" @selected(old('Combustible', $vehiculo->Combustible) === 'gasolina')>Gasolina</option>
+                            <option value="diesel" @selected(old('Combustible', $vehiculo->Combustible) === 'diesel')>Diésel</option>
+                            <option value="hibrido" @selected(old('Combustible', $vehiculo->Combustible) === 'hibrido')>Híbrido</option>
+                            <option value="electrico" @selected(old('Combustible', $vehiculo->Combustible) === 'electrico')>Eléctrico</option>
                         </select>
                         @error('Combustible') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
@@ -116,7 +101,7 @@
                 <!-- Precio Estimado (Tabla: vehiculos -> Precio) -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Precio Base Esperado ($) *</label>
-                    <input type="number" step="0.01" min="0" name="Precio" value="{{ old('Precio') }}" required placeholder="Ej. 285000.00"
+                    <input type="number" step="0.01" min="0" name="Precio" value="{{ old('Precio', $vehiculo->Precio) }}" required placeholder="Ej. 285000.00"
                            class="w-full sm:w-1/2 border-gray-300 rounded-md shadow-sm text-sm p-2.5 border">
                     @error('Precio') <span class="text-red-500 text-xs block">{{ $message }}</span> @enderror
                 </div>
@@ -124,19 +109,23 @@
                 <!-- Descripción -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Descripción General y Equipamiento</label>
-                    <textarea name="Descripcion" rows="4" placeholder="Detalla estado estético, servicios de agencia, único dueño, equipamiento extra..."
-                              class="w-full border-gray-300 rounded-md shadow-sm text-sm p-2.5 border">{{ old('Descripcion') }}</textarea>
+                    <textarea name="Descripcion" rows="4" maxlength="3000" placeholder="Detalla estado estético, servicios de agencia, único dueño, equipamiento extra..."
+                              class="w-full border-gray-300 rounded-md shadow-sm text-sm p-2.5 border">{{ old('Descripcion', $vehiculo->Descripcion) }}</textarea>
                     @error('Descripcion') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                 </div>
 
                 <!-- Subida de Fotos del Vehículo (Tabla: imagenes -> Tipo = 'vehiculo') -->
                 <div class="border-t pt-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Fotografías del Vehículo *</label>
-                    <p class="text-xs text-gray-500 mb-2">Puedes seleccionar varias imágenes (JPG, PNG, WEBP). Se guardarán con Tipo = 'vehiculo'.</p>
-                    <input type="file" name="imagenes[]" multiple accept="image/*" required
+                    <label for="imagenes" class="block text-sm font-medium text-gray-700 mb-1">{{ $vehiculo->exists ? 'Agregar fotografías' : 'Fotografías del vehículo *' }}</label>
+                    <p class="text-xs text-gray-500 mb-2">Puedes subir hasta 3 imágenes JPG, PNG o WebP de 2 MB cada una.</p>
+                    <input id="imagenes" type="file" name="imagenes[]" multiple accept="image/jpeg,image/png,image/webp" @if(! $vehiculo->exists) required @endif
                            class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100">
                     @error('imagenes') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
-                    @error('imagenes.*') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
+                    @foreach($errors->get('imagenes.*') as $erroresDeImagen)
+                        @foreach($erroresDeImagen as $errorDeImagen)
+                            <p class="text-red-500 text-xs">{{ $errorDeImagen }}</p>
+                        @endforeach
+                    @endforeach
                 </div>
 
                 <!-- Botones -->
@@ -145,7 +134,7 @@
                         Cancelar
                     </a>
                     <button type="submit" class="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg text-sm shadow">
-                        Guardar y Solicitar Inspección
+                        {{ $vehiculo->exists ? 'Guardar cambios' : 'Registrar vehículo' }}
                     </button>
                 </div>
             </form>

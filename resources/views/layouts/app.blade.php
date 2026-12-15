@@ -103,13 +103,13 @@
 
                         <li>
                     <span class="inline-flex items-center rounded-full border border-[#D49A55]/50 bg-[#F5E6D0] p-1 text-xs sm:text-sm font-bold text-[#2B130D] shadow-2xs">
-                        <a href="{{ route('register') }}"
+                        <a href="{{ route('login') }}"
                            class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 hover:bg-[#EAD1AE] transition">
                             <span>🚗</span>
                             <span>Vendedor</span>
                         </a>
                         <span class="h-4 w-px bg-[#2B130D]/15"></span>
-                        <a href="{{ route('register') }}"
+                        <a href="{{ route('login') }}"
                            class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 hover:bg-[#EAD1AE] transition">
                             <span>⚙</span>
                             <span>Mecánico</span>

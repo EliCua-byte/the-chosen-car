@@ -12,17 +12,14 @@
 
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
             <!-- Banner de Certificación Aprobada -->
-            @php
-                $certificado = $vehiculo->inspecciones->where('Resultado', 'aprobado')->last()?->certificado;
-            @endphp
             <div class="bg-emerald-600 text-white p-4 flex justify-between items-center">
                 <div>
-                    <p class="text-xs uppercase font-bold tracking-wider opacity-90">Vehículo Certificado</p>
+                    <p class="text-xs uppercase font-bold tracking-wider opacity-90">{{ $certificado?->Codigo ? 'Vehículo certificado' : 'Vehículo aprobado' }}</p>
                     <h2 class="text-lg font-bold">
                         {{ $vehiculo->modelo->marca->Nombre }} {{ $vehiculo->modelo->Nombre }} ({{ $vehiculo->Anio }})
                     </h2>
                 </div>
-                @if($certificado)
+                @if($certificado?->Codigo)
                     <span class="bg-emerald-800 px-3 py-1 rounded text-xs font-mono">
                     Cert: {{ $certificado->Codigo }}
                 </span>
@@ -38,7 +35,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Título de la Publicación *</label>
                     <input type="text" name="Titulo" maxlength="150" required
-                           value="{{ old('Titulo', $vehiculo->modelo->marca->Nombre . ' ' . $vehiculo->modelo->Nombre . ' ' . $vehiculo->Anio . ' Certificado') }}"
+                           value="{{ old('Titulo', $vehiculo->modelo->marca->Nombre . ' ' . $vehiculo->modelo->Nombre . ' ' . $vehiculo->Anio) }}"
                            class="w-full border-gray-300 rounded-md shadow-sm text-sm p-2.5 border">
                     <p class="text-xs text-gray-500 mt-1">Un buen título ayuda a destacar tu auto en el catálogo.</p>
                     @error('Titulo') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
